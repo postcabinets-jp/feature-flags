@@ -26,7 +26,9 @@
   },
   "overrides": {
     "sharp": "^0.35.3",
-    "postcss": "^8.5.22"
+    "postcss": "^8.5.22",
+    "brace-expansion": "^5.0.8",
+    "@hono/node-server": "^2.0.11"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
