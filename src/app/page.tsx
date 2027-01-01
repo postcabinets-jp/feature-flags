@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import cover from "../../docs/cover.png";
@@ -70,11 +69,6 @@ const features = [
     ]
   }
 ];
-
-export const metadata: Metadata = {
-  title: "Feature Flags | POSTCABINETS",
-  description: "Turn features on and off per environment and roll them out by percentage. 機能のオン・オフを環境ごとに切り替え、割合を決めて公開するアプリです。",
-};
 
 export default function Home() {
   return (

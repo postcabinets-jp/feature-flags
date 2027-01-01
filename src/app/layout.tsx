@@ -13,8 +13,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Feature Flags — Open-source LaunchDarkly alternative",
-  description: "Self-hosted feature flags for projects and environments, built with Next.js and Supabase.",
+  title: "Feature Flags | POSTCABINETS",
+  description: "Turn features on and off per environment and roll them out by percentage. 機能のオン・オフを環境ごとに切り替え、割合を決めて公開するアプリです。",
+  openGraph: {
+    title: "Feature Flags",
+    description: "Turn features on and off per environment and roll them out by percentage. 機能のオン・オフを環境ごとに切り替え、割合を決めて公開するアプリです。",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
