@@ -1,89 +1,123 @@
-# feature-flags
+<p align="center"><img src="docs/cover.png" alt="Feature Flags: Turn features on and off per environment and roll them out by percentage." width="100%"></p>
 
-**Open-source alternative to LaunchDarkly.** LaunchDarklyの年間$71,847を、$15/月のVPSコストに。
+# Feature Flags
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/postcabinets-jp/feature-flags&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,NEXT_PUBLIC_APP_URL&envDescription=Supabase%20project%20credentials&project-name=feature-flags&repository-name=feature-flags)
+**Turn features on and off per environment and roll them out by percentage.** Open-source, self-hosted alternative to LaunchDarkly.
 
-## Features
+機能のオン・オフを環境ごとに切り替え、割合を決めて公開するアプリです。LaunchDarklyの代わりに、自分の環境で動かせるオープンソースです。
 
-- **Boolean / String / Number / JSON** の4型フラグ対応
-- **環境管理** — Development / Staging / Production + カスタム環境を無制限追加
-- **段階的ロールアウト** — ユーザーハッシュベースの再現性ある%ロールアウト
-- **ターゲティングルール** — ユーザーID・メール・カスタム属性でセグメント
-- **即時キルスイッチ** — 全環境でフラグをOFFにするワンクリック緊急停止
-- **フラグ腐敗スキャナー** — 60日超変更なしのフラグを自動検出・通知
-- **監査ログ** — 全変更の「誰が・いつ・何を」を完全記録
-- **APIキー管理** — SDK（読み取り専用）とManagement（書き込み）を分離発行
-- **チーム権限管理** — Owner / Admin / Editor / Viewer の4ロール
-- **セルフホスト対応** — Docker Compose 1コマンドで全スタック起動
+[![CI](https://github.com/postcabinets-jp/feature-flags/actions/workflows/ci.yml/badge.svg)](https://github.com/postcabinets-jp/feature-flags/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-111111?logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-111111?logo=nextdotjs&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-111111?logo=supabase&logoColor=white)
 
-## Quick Start
+[English](#english) · [日本語](#日本語)
 
-### クラウド版（Vercel + Supabase）
+## English
 
-1. 上の **Deploy with Vercel** ボタンをクリック
-2. [Supabase](https://supabase.com) でプロジェクトを作成し、環境変数を入力
-3. Supabase SQL Editor で `supabase/migrations/` のファイルを順番に実行
-4. `/register` にアクセスしてアカウントを作成
+> **Early stage.** This app has not had a security review. Try it, fork it, and build on it, but don't store real customer data in it yet.
 
-### セルフホスト（Docker Compose）
+### What it does
 
-```bash
-git clone https://github.com/postcabinets-jp/feature-flags
-cd feature-flags
-cp .env.example .env  # 編集してSupabaseの認証情報を入力
-docker compose up -d  # http://localhost:3000 で起動
-```
+- **Flags** — create and edit feature flags
+- **Flag controls** — toggle flags by environment
+- **Rollout** — change the percentage of users who get a flag
+- **Kill switch** — turn off a flag across environments
+- **Environments** — create and manage environments
+- **Projects** — create projects
 
-### ローカル開発
+### Not built yet
 
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
+- **Stale flag detection and notifications** — not implemented
 
-## Environment Variables
+### Run it locally
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
+You need Node.js 22 and a [Supabase](https://supabase.com) project.
 
-## Database Setup
+1. Clone and install.
 
-Supabase SQL Editorで順番に実行:
+   ```bash
+   git clone https://github.com/postcabinets-jp/feature-flags.git
+   cd feature-flags
+   npm install
+   ```
 
-```
-supabase/migrations/001_initial_schema.sql
-supabase/migrations/002_rls_policies.sql
-supabase/seed.sql  # (任意) サンプルデータ
-```
+2. Run the migrations in the Supabase SQL editor, in this order.
 
-## Tech Stack
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_rls_policies.sql`
 
-| 層 | 技術 |
-|---|---|
-| Frontend | Next.js 15 (App Router) + TypeScript strict |
-| UI | Tailwind CSS v4 + shadcn/ui |
-| Backend | Supabase (PostgreSQL + Auth + RLS) |
-| Auth | Supabase Auth (Email/Password + Google OAuth) |
-| Deploy | Vercel / Docker Compose |
+3. Create `.env.local`.
 
-## Comparison
+   ```bash
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 
-| | feature-flags (OSS) | LaunchDarkly Foundation | Statsig Pro | ConfigCat Smart |
-|---|---|---|---|---|
-| 月額 | $0（セルフホスト）/ $39〜（クラウド） | $1,000〜 | $150〜 | $325 |
-| セルフホスト | ✅ | ❌ | ❌ | ❌ |
-| フラグ腐敗検出 | ✅ 自動通知 | 手動のみ | ❌ | ❌ |
+   # optional / 任意
+   FF_SDK_KEY=
+   NEXT_PUBLIC_APP_URL=http://localhost:3000
+   NEXT_PUBLIC_FF_SDK_KEY=
+   ```
+
+4. Start the app and open http://localhost:3000.
+
+   ```bash
+   npm run dev
+   ```
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fpostcabinets-jp%2Ffeature-flags&env=NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL&project-name=feature-flags)
+
+### Stack and tests
+
+Next.js 16 · React 19 · TypeScript 5 · Supabase · Tailwind CSS 4 · Zod 4 · Vitest 4
+
+`npm test` runs unit tests for input validation. There are no end-to-end tests yet.
+
+## 日本語
+
+> **開発の初期段階です。** セキュリティの専門的な確認は受けていません。試用や改造は自由ですが、実際の顧客データはまだ入れないでください。
+
+### できること
+
+- **フラグ**: 機能フラグを作成・編集
+- **切替**: 環境ごとにフラグを切替
+- **段階公開**: 機能を出す割合を変更
+- **緊急停止**: 全環境でフラグを停止
+- **環境**: 環境の作成・管理
+- **プロジェクト**: プロジェクトを作成
+
+### まだできないこと
+
+- **古いフラグの検出と通知**: 未実装です
+
+### 手元で動かす
+
+Node.js 22と[Supabase](https://supabase.com)のプロジェクトが必要です。
+
+1. コードを取得して、必要なパッケージを入れます。
+
+   ```bash
+   git clone https://github.com/postcabinets-jp/feature-flags.git
+   cd feature-flags
+   npm install
+   ```
+
+2. SupabaseのSQLエディタで、次のファイルを上から順に実行します。
+
+   - `supabase/migrations/001_initial_schema.sql`
+   - `supabase/migrations/002_rls_policies.sql`
+
+3. 上の英語の手順3と同じ内容で`.env.local`を作ります。
+
+4. `npm run dev`で起動し、http://localhost:3000 を開きます。
+
+`npm test`で入力チェックの単体テストが動きます。画面を通したテストはまだありません。
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 ---
 
-Built by [POST CABINETS](https://postcabinets.co.jp)
+Built by [POSTCABINETS](https://post-cabinets.com) in Osaka, Japan. More projects: [github.com/postcabinets-jp](https://github.com/postcabinets-jp)

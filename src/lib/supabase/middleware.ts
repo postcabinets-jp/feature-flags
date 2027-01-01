@@ -53,6 +53,7 @@ export async function updateSession(request: NextRequest) {
   const isProtected =
     protectedPaths.some((p) => pathname.startsWith(p)) ||
     (pathname.split("/").length > 2 &&
+      pathname !== "/api/v1/flags/evaluate" &&
       !pathname.startsWith("/auth") &&
       !pathname.startsWith("/login") &&
       !pathname.startsWith("/register") &&

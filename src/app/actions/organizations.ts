@@ -207,12 +207,12 @@ export async function createEnvironment(formData: FormData) {
         flags.map((flag) => {
           const defaultValue =
             flag.flag_type === "boolean"
-              ? "false"
+              ? false
               : flag.flag_type === "number"
-                ? "0"
+                ? 0
                 : flag.flag_type === "string"
-                  ? '""'
-                  : "{}";
+                  ? ""
+                  : {};
           return {
             flag_id: flag.id,
             environment_id: data.id,

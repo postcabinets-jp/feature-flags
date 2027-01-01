@@ -43,3 +43,6 @@ next-env.d.ts
 .env
 node_modules
 .next
+
+# local tool logs
+.playwright-mcp/

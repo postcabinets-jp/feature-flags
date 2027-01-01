@@ -137,12 +137,12 @@ export async function createFlag(formData: FormData) {
   if (environments?.length && data) {
     const defaultValue =
       flag_type === "boolean"
-        ? "false"
+        ? false
         : flag_type === "number"
-          ? "0"
+          ? 0
           : flag_type === "string"
-            ? '""'
-            : "{}";
+            ? ""
+            : {};
 
     await supabase.from("flag_configurations").insert(
       environments.map((env) => ({

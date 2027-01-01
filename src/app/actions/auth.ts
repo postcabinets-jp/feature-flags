@@ -83,19 +83,11 @@ export async function signUp(formData: FormData) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
-    const { data: org, error: orgError } = await supabase
-      .from("organizations")
-      .insert({ name: org_name, slug: `${slug}-${data.user.id.slice(0, 8)}` })
-      .select()
-      .single();
-
-    if (!orgError && org) {
-      await supabase.from("organization_members").insert({
-        organization_id: org.id,
-        user_id: data.user.id,
-        role: "owner",
-      });
-    }
+    const { error: orgError } = await supabase.rpc("create_organization", {
+      p_name: org_name,
+      p_slug: `${slug}-${data.user.id.slice(0, 8)}`,
+    });
+    if (orgError) return { error: orgError.message };
   }
 
   redirect("/dashboard");

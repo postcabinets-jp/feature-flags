@@ -35,20 +35,27 @@ CREATE POLICY "organizations_owner_write" ON organizations
   );
 
 -- organization_members: 同組織メンバーは閲覧可
-CREATE POLICY "members_read" ON organization_members
-  FOR SELECT USING (
-    organization_id IN (
-      SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
-    )
+CREATE FUNCTION public.is_org_member(target_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.organization_members
+    WHERE organization_id = target_id AND user_id = auth.uid()
   );
+$$;
 
-CREATE POLICY "members_admin_write" ON organization_members
-  FOR ALL USING (
-    organization_id IN (
-      SELECT organization_id FROM organization_members
-      WHERE user_id = auth.uid() AND role IN ('owner', 'admin')
-    )
+CREATE POLICY "members_read" ON organization_members
+  FOR SELECT USING (public.is_org_member(organization_id));
+
+CREATE FUNCTION public.is_org_admin(target_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.organization_members
+    WHERE organization_id = target_id AND user_id = auth.uid() AND role IN ('owner', 'admin')
   );
+$$;
+
+CREATE POLICY "members_admin_write"
+  ON public.organization_members FOR ALL USING (public.is_org_admin(organization_id));
 
 -- projects: 組織メンバーのみ
 CREATE POLICY "projects_org_member" ON projects
@@ -165,3 +172,22 @@ CREATE POLICY "staleness_reports_member_read" ON flag_staleness_reports
       WHERE om.user_id = auth.uid()
     )
   );
+
+-- Create both rows atomically; callers cannot claim an existing organization.
+CREATE FUNCTION public.create_organization(p_name text, p_slug text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  created public.organizations%ROWTYPE;
+BEGIN
+  IF auth.uid() IS NULL OR nullif(trim(p_name), '') IS NULL OR nullif(trim(p_slug), '') IS NULL THEN
+    RAISE EXCEPTION 'Invalid organization or user';
+  END IF;
+  INSERT INTO public.organizations (name, slug)
+  VALUES (p_name, p_slug) RETURNING * INTO created;
+  INSERT INTO public.organization_members (organization_id, user_id, role)
+  VALUES (created.id, auth.uid(), 'owner');
+  RETURN created.id;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.create_organization(text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_organization(text, text) TO authenticated;

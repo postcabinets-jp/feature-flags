@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+import { z } from "zod";
 
-interface EvaluateRequest {
-  flag_key: string;
-  context: Record<string, unknown>;
-}
+const evaluateSchema = z.object({
+  flag_key: z.string().min(1),
+  context: z.record(z.string(), z.unknown()).default({}),
+});
 
 function hashContext(userId: string, flagId: string): number {
   let hash = 0;
@@ -24,12 +26,17 @@ export async function POST(request: NextRequest) {
   }
 
   const sdkKey = authHeader.slice(7);
-  const supabase = await createClient();
+  // SDK callers have no user session. Scope every lookup to the key's environment.
+  const supabase = createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
 
   // Look up environment by SDK key
   const { data: environment, error: envError } = await supabase
     .from("environments")
-    .select("*")
+    .select("id,project_id")
     .eq("sdk_key", sdkKey)
     .single();
 
@@ -37,17 +44,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid SDK key" }, { status: 401 });
   }
 
-  const body = await request.json() as EvaluateRequest;
-  const { flag_key, context } = body;
-
-  if (!flag_key) {
-    return NextResponse.json({ error: "flag_key is required" }, { status: 400 });
+  const parsed = evaluateSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid evaluation request" }, { status: 400 });
   }
+  const { flag_key, context } = parsed.data;
 
   // Get flag
   const { data: flag } = await supabase
     .from("feature_flags")
-    .select("*")
+    .select("id")
     .eq("project_id", environment.project_id)
     .eq("key", flag_key)
     .eq("archived", false)
@@ -60,7 +66,7 @@ export async function POST(request: NextRequest) {
   // Get configuration for this environment
   const { data: config } = await supabase
     .from("flag_configurations")
-    .select("*")
+    .select("enabled,default_value,rollout_percent,rules")
     .eq("flag_id", flag.id)
     .eq("environment_id", environment.id)
     .single();

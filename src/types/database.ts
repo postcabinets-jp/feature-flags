@@ -405,7 +405,10 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      create_organization: {
+        Args: { p_name: string; p_slug: string };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;
